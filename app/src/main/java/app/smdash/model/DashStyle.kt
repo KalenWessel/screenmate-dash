@@ -14,18 +14,20 @@ enum class DashStyle(val key: String, val wDp: Float, val hDp: Float) {
     // STACK + outside/battery temperatures flanking the speed ("Speedometer v5" handoff). Same card
     // as STACK (300×230) — the two temps sit inside it at the left/right edges.
     STACK_TEMP("stacktemp", 300f, 230f),
-    STRIP("strip", 552.7f, 114f), // exact prototype card size
+    // Prototype STRIP is 552.7×114; widened to 628 to open a right-hand temperature column
+    // (battery temp beside the charge, outside temp beside the clock). Height is unchanged.
+    STRIP("strip", 628f, 114f),
     MINI("mini", 232f, 249f);     // exact prototype card size
 
     val pxW: Int get() = (wDp * DENSITY).roundToInt()
     val pxH: Int get() = (hDp * DENSITY).roundToInt()
 
-    /** Card width for the active clock format. STRIP's prototype card is `width:fit-content`, and
-     *  the v4 (AM-PM) handoff grows its stats column to the fixed 88px time block → the measured
-     *  card is 575 (vs 552.7 in 24h). The other cards are fixed-width — the time block fits inside.
+    /** Card width for the active clock format. STRIP's stats column grows for the wider 12h time
+     *  block (the v4 AM-PM handoff), so its card is 22dp wider in 12h — carried over onto the
+     *  temp-widened base (628 → 650). The other cards are fixed-width — the time block fits inside.
      *  The format flips only from the car's settings, so the window resize this implies is as
      *  discrete (and sanctioned) as a style switch. */
-    fun wDpFor(ampm: Boolean): Float = if (this == STRIP && ampm) 575f else wDp
+    fun wDpFor(ampm: Boolean): Float = if (this == STRIP && ampm) 650f else wDp
     fun pxWFor(ampm: Boolean): Int = (wDpFor(ampm) * DENSITY).roundToInt()
 
     companion object {
