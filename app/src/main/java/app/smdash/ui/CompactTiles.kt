@@ -503,6 +503,20 @@ fun StripTile(state: DashboardState) {
             }
         }
         StatClock(state, x24 = 461.7f, digitsRightX = 531.7f, ampmX = 535.7f, y = 59.5f + t.time)
+        // temperature column in the widened card's right padding: battery temp beside the charge
+        // (top), outside temp beside the clock (bottom). Value-coloured (TempReadout), right-anchored,
+        // and hidden when the car reports no value so we never render a lone "°".
+        val tempRightX = if (state.ampm.isEmpty()) 606f else 628f
+        if (tempVal(state.cabinTemp) != null) {
+            Abs(tempRightX - 56f, 30.5f + t.batt) {
+                Box(Modifier.width(56.dp), contentAlignment = Alignment.TopEnd) { TempReadout(state.cabinTemp) }
+            }
+        }
+        if (tempVal(state.outTemp) != null) {
+            Abs(tempRightX - 56f, 59.5f + t.time) {
+                Box(Modifier.width(56.dp), contentAlignment = Alignment.TopEnd) { TempReadout(state.outTemp) }
+            }
+        }
     }, topOverlay = {
         if (state.hold) CompactTakeover(row = true, label = "HOLD STEERING WHEEL", wheelDp = 38f)
     })
