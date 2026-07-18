@@ -125,6 +125,7 @@ private fun ampmStyle() = TextStyle(
  *  12px against 20px Martian) — same offset on every tile. */
 @Composable
 private fun BoxScope.StatClock(state: DashboardState, x24: Float, digitsRightX: Float, ampmX: Float, y: Float) {
+    if (!state.showClock) return
     if (state.ampm.isEmpty()) {
         Abs(x24, y) { BasicText(state.time, style = statStyle(StatCol)) }
     } else {
@@ -428,12 +429,14 @@ private fun PrndRow(gear: Char) {
 fun StackTile(state: DashboardState) {
     val t by CompactTuning.stack.collectAsState()
     TileCard(DashStyle.STACK, state, radiusDp = 22f, content = {
-        Abs(46.5f, 24f) { IconSlot(26f) { ApIcon(state.autopilot, 22f) } }
-        Abs(84.5f, 24f) { IconSlot(26f) { if (state.belt) VIcon(32f, 32f, BELT_PATHS, Modifier.size(20.dp)) } }
-        Abs(122.5f, 24f) { IconSlot(26f) { if (state.heat) VIcon(24f, 24f, HEAT_PATHS, Modifier.size(21.dp)) } }
-        Abs(160.5f, 24f) { IconSlot(26f) { BeamIcon(state.beam, 23f) } }
+        if (state.showTelltales) {
+            Abs(46.5f, 24f) { IconSlot(26f) { ApIcon(state.autopilot, 22f) } }
+            Abs(84.5f, 24f) { IconSlot(26f) { if (state.belt) VIcon(32f, 32f, BELT_PATHS, Modifier.size(20.dp)) } }
+            Abs(122.5f, 24f) { IconSlot(26f) { if (state.heat) VIcon(24f, 24f, HEAT_PATHS, Modifier.size(21.dp)) } }
+            Abs(160.5f, 24f) { IconSlot(26f) { BeamIcon(state.beam, 23f) } }
+        }
         Abs(200.5f, 28f) { Box(Modifier.size(width = 1.dp, height = 18.dp).background(Color(0xFF2C2D31))) }
-        Abs(213.5f, 17f + t.limit) { if (state.limit != null) SpeedLimitSign(state.limit, 40f) }
+        Abs(213.5f, 17f + t.limit) { if (state.showSpeedLimit && state.limit != null) SpeedLimitSign(state.limit, 40f) }
         Abs(70.5f, 71f + t.digit) { Box(Modifier.width(159.dp), contentAlignment = Alignment.Center) { SpeedDigits(state.speed) } }
         Abs(19f, 143f + t.kmh) { Box(Modifier.width(262.dp), contentAlignment = Alignment.Center) { KmhLabel(state.mph) } }
         Abs(19f, 169f) { SpeedBar(state.speed, state.mph, Modifier.width(262.dp)) }
@@ -456,15 +459,17 @@ fun StackTile(state: DashboardState) {
 fun StackTempTile(state: DashboardState) {
     val t by CompactTuning.stack.collectAsState()
     TileCard(DashStyle.STACK_TEMP, state, radiusDp = 22f, content = {
-        Abs(46.5f, 24f) { IconSlot(26f) { ApIcon(state.autopilot, 22f) } }
-        Abs(84.5f, 24f) { IconSlot(26f) { if (state.belt) VIcon(32f, 32f, BELT_PATHS, Modifier.size(20.dp)) } }
-        Abs(122.5f, 24f) { IconSlot(26f) { if (state.heat) VIcon(24f, 24f, HEAT_PATHS, Modifier.size(21.dp)) } }
-        Abs(160.5f, 24f) { IconSlot(26f) { BeamIcon(state.beam, 23f) } }
+        if (state.showTelltales) {
+            Abs(46.5f, 24f) { IconSlot(26f) { ApIcon(state.autopilot, 22f) } }
+            Abs(84.5f, 24f) { IconSlot(26f) { if (state.belt) VIcon(32f, 32f, BELT_PATHS, Modifier.size(20.dp)) } }
+            Abs(122.5f, 24f) { IconSlot(26f) { if (state.heat) VIcon(24f, 24f, HEAT_PATHS, Modifier.size(21.dp)) } }
+            Abs(160.5f, 24f) { IconSlot(26f) { BeamIcon(state.beam, 23f) } }
+        }
         Abs(200.5f, 28f) { Box(Modifier.size(width = 1.dp, height = 18.dp).background(Color(0xFF2C2D31))) }
-        Abs(213.5f, 17f + t.limit) { if (state.limit != null) SpeedLimitSign(state.limit, 40f) }
+        Abs(213.5f, 17f + t.limit) { if (state.showSpeedLimit && state.limit != null) SpeedLimitSign(state.limit, 40f) }
         // temperatures: outside left-anchored at x=19; the second temp right-anchored to x=281
-        Abs(19f, 91f) { TempReadout(state.outTemp) }
-        Abs(200f, 91f) { Box(Modifier.width(81.dp), contentAlignment = Alignment.TopEnd) { TempReadout(state.cabinTemp) } }
+        if (state.showOutsideTemp) Abs(19f, 91f) { TempReadout(state.outTemp) }
+        if (state.showBatteryTemp) Abs(200f, 91f) { Box(Modifier.width(81.dp), contentAlignment = Alignment.TopEnd) { TempReadout(state.cabinTemp) } }
         Abs(70.5f, 71f + t.digit) { Box(Modifier.width(159.dp), contentAlignment = Alignment.Center) { SpeedDigits(state.speed) } }
         Abs(19f, 143f + t.kmh) { Box(Modifier.width(262.dp), contentAlignment = Alignment.Center) { KmhLabel(state.mph) } }
         Abs(19f, 169f) { SpeedBar(state.speed, state.mph, Modifier.width(262.dp)) }
@@ -489,12 +494,14 @@ fun StripTile(state: DashboardState) {
         Abs(190f, 70f + t.kmh) { KmhLabel(state.mph, tracking = 3.1f) }
         Abs(21f, 93f) { SpeedBar(state.speed, state.mph, Modifier.width(207.7.dp)) }
         Abs(244.7f, 17f) { Box(Modifier.size(width = 1.dp, height = 80.dp).background(Hairline)) }
-        Abs(261.7f, 28.5f) { IconSlot(24f) { ApIcon(state.autopilot, 22f) } }
-        Abs(296.7f, 28.5f) { IconSlot(24f) { if (state.belt) VIcon(32f, 32f, BELT_PATHS, Modifier.size(19.dp)) } }
-        Abs(261.7f, 61.5f) { IconSlot(24f) { if (state.heat) VIcon(24f, 24f, HEAT_PATHS, Modifier.size(20.dp)) } }
-        Abs(296.7f, 61.5f) { IconSlot(24f) { BeamIcon(state.beam, 21f) } }
+        if (state.showTelltales) {
+            Abs(261.7f, 28.5f) { IconSlot(24f) { ApIcon(state.autopilot, 22f) } }
+            Abs(296.7f, 28.5f) { IconSlot(24f) { if (state.belt) VIcon(32f, 32f, BELT_PATHS, Modifier.size(19.dp)) } }
+            Abs(261.7f, 61.5f) { IconSlot(24f) { if (state.heat) VIcon(24f, 24f, HEAT_PATHS, Modifier.size(20.dp)) } }
+            Abs(296.7f, 61.5f) { IconSlot(24f) { BeamIcon(state.beam, 21f) } }
+        }
         Abs(334.7f, 39f + t.gear) { GearPill(state.gear, sizeDp = 36f, radiusDp = 10f) }
-        Abs(384.7f, 35f + t.limit) { if (state.limit != null) SpeedLimitSign(state.limit, 44f) }
+        Abs(384.7f, 35f + t.limit) { if (state.showSpeedLimit && state.limit != null) SpeedLimitSign(state.limit, 44f) }
         Abs(444.7f, 17f) { Box(Modifier.size(width = 1.dp, height = 80.dp).background(Hairline)) }
         // 12h: the stats column right-aligns to the wider (575) card's padding edge (measured)
         Abs(if (state.ampm.isEmpty()) 462.3f else 484.6f, 30.5f + t.batt) {
@@ -507,12 +514,12 @@ fun StripTile(state: DashboardState) {
         // (top), outside temp beside the clock (bottom). Value-coloured (TempReadout), right-anchored,
         // and hidden when the car reports no value so we never render a lone "°".
         val tempRightX = if (state.ampm.isEmpty()) 606f else 628f
-        if (tempVal(state.cabinTemp) != null) {
+        if (state.showBatteryTemp && tempVal(state.cabinTemp) != null) {
             Abs(tempRightX - 56f, 30.5f + t.batt) {
                 Box(Modifier.width(56.dp), contentAlignment = Alignment.TopEnd) { TempReadout(state.cabinTemp) }
             }
         }
-        if (tempVal(state.outTemp) != null) {
+        if (state.showOutsideTemp && tempVal(state.outTemp) != null) {
             Abs(tempRightX - 56f, 59.5f + t.time) {
                 Box(Modifier.width(56.dp), contentAlignment = Alignment.TopEnd) { TempReadout(state.outTemp) }
             }
@@ -528,13 +535,15 @@ fun MiniTile(state: DashboardState) {
     val t by CompactTuning.mini.collectAsState()
     TileCard(DashStyle.MINI, state, radiusDp = 20f, content = {
         Abs(17f, 18f + t.gear) { GearPill(state.gear, sizeDp = 32f, radiusDp = 9f) }
-        Abs(177f, 15f + t.limit) { if (state.limit != null) SpeedLimitSign(state.limit, 38f) }
+        Abs(177f, 15f + t.limit) { if (state.showSpeedLimit && state.limit != null) SpeedLimitSign(state.limit, 38f) }
         Abs(36.5f, 63f + t.digit) { Box(Modifier.width(159.dp), contentAlignment = Alignment.Center) { SpeedDigits(state.speed) } }
         Abs(17f, 135f + t.kmh) { Box(Modifier.width(198.dp), contentAlignment = Alignment.Center) { KmhLabel(state.mph) } }
-        Abs(56f, 161f) { IconSlot(22f) { ApIcon(state.autopilot, 20f) } }
-        Abs(88f, 161f) { IconSlot(22f) { if (state.belt) VIcon(32f, 32f, BELT_PATHS, Modifier.size(17.dp)) } }
-        Abs(120f, 161f) { IconSlot(22f) { if (state.heat) VIcon(24f, 24f, HEAT_PATHS, Modifier.size(18.dp)) } }
-        Abs(152f, 161f) { IconSlot(22f) { BeamIcon(state.beam, 19f) } }
+        if (state.showTelltales) {
+            Abs(56f, 161f) { IconSlot(22f) { ApIcon(state.autopilot, 20f) } }
+            Abs(88f, 161f) { IconSlot(22f) { if (state.belt) VIcon(32f, 32f, BELT_PATHS, Modifier.size(17.dp)) } }
+            Abs(120f, 161f) { IconSlot(22f) { if (state.heat) VIcon(24f, 24f, HEAT_PATHS, Modifier.size(18.dp)) } }
+            Abs(152f, 161f) { IconSlot(22f) { BeamIcon(state.beam, 19f) } }
+        }
         Abs(17f, 196f) { Box(Modifier.size(width = 198.dp, height = 1.dp).background(Hairline)) }
         Abs(17f, 208f + t.batt) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -46,6 +47,7 @@ import app.smdash.ui.StackTile
 import app.smdash.ui.StackTempTile
 import app.smdash.ui.StripTile
 import app.smdash.ui.TuneSlider
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlin.math.min
 
 /**
@@ -83,6 +85,13 @@ class SettingsActivity : ComponentActivity() {
             fun pickStyle(st: DashStyle) {
                 DashStore.style.value = st                       // overlay reacts + persists
                 prefs.edit().putString("style", st.key).apply()  // …and persist even if it's not running
+            }
+
+            // display "what to show" toggles: flip the DashStore flag (the overlay + the previews here
+            // react instantly, same process) and persist so OverlayService reloads the choice on restart.
+            fun setFlag(flow: MutableStateFlow<Boolean>, key: String, value: Boolean) {
+                flow.value = value
+                prefs.edit().putBoolean(key, value).apply()
             }
 
             // Light backdrop simulating the bright car screen behind the dashboard, so fading the
@@ -132,6 +141,34 @@ class SettingsActivity : ComponentActivity() {
                     TuneSlider("${s.transpLabel}   ${shownPct.toInt()}%", shownPct, 0f, 80f) {
                         pct = it; auto = false; push()
                     }
+
+                    // ---- display: what to show (per-element toggles, applied across every style) ----
+                    val showClock by DashStore.showClock.collectAsState()
+                    val showBattTemp by DashStore.showBatteryTemp.collectAsState()
+                    val showOutTemp by DashStore.showOutsideTemp.collectAsState()
+                    val showLimit by DashStore.showSpeedLimit.collectAsState()
+                    val showTelltales by DashStore.showTelltales.collectAsState()
+                    BasicText(
+                        s.displayTitle,
+                        Modifier.padding(top = 20.dp),
+                        style = TextStyle(color = Color.White, fontSize = 18.sp),
+                    )
+                    BasicText(
+                        s.displayHint,
+                        Modifier.padding(top = 4.dp, bottom = 12.dp),
+                        style = TextStyle(color = Color(0xFF8A9099), fontSize = 12.sp),
+                    )
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        ToggleChip(s.showClock, showClock, Modifier.weight(1f)) { setFlag(DashStore.showClock, "show_clock", !showClock) }
+                        ToggleChip(s.showBattTemp, showBattTemp, Modifier.weight(1f)) { setFlag(DashStore.showBatteryTemp, "show_batt_temp", !showBattTemp) }
+                        ToggleChip(s.showOutTemp, showOutTemp, Modifier.weight(1f)) { setFlag(DashStore.showOutsideTemp, "show_out_temp", !showOutTemp) }
+                    }
+                    Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        ToggleChip(s.showLimit, showLimit, Modifier.weight(1f)) { setFlag(DashStore.showSpeedLimit, "show_limit", !showLimit) }
+                        ToggleChip(s.showTelltales, showTelltales, Modifier.weight(1f)) { setFlag(DashStore.showTelltales, "show_telltales", !showTelltales) }
+                        Spacer(Modifier.weight(1f))
+                    }
+
                     Row80(
                         left = s.transpAuto, leftActive = auto, onLeft = { auto = true; push() },
                         right = s.close, onRight = { finish() },
@@ -170,12 +207,39 @@ private fun StyleCard(
     }
 }
 
+/** A "what to show" toggle chip: element name, highlighted when shown and dimmed when hidden. */
+@Composable
+private fun ToggleChip(label: String, on: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    Box(
+        modifier.clip(RoundedCornerShape(12.dp))
+            .background(if (on) Color(0xFF2E5D7D) else Color(0xFF24262B))
+            .clickable { onClick() }
+            .padding(vertical = 12.dp, horizontal = 6.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        BasicText(
+            label,
+            style = TextStyle(color = if (on) Color.White else Color(0xFF8A9099), fontSize = 13.sp, textAlign = TextAlign.Center),
+        )
+    }
+}
+
 /** Renders the real tile composable at full design size, scaled into a small preview box.
  *  (requiredSize keeps the tile's own measurement; graphicsLayer shrinks it — no double-scaling.) */
 @Composable
 private fun TilePreview(style: DashStyle, live: DashboardState) {
-    // previews stay opaque and never show the full-card takeover, but keep the live blinkers
-    val state = live.copy(bgTransparency = 0f, hold = false)
+    // previews stay opaque and never show the full-card takeover, but keep the live blinkers and
+    // mirror the display toggles so a hidden element disappears from the thumbnails as you tap.
+    val showClock by DashStore.showClock.collectAsState()
+    val showBattTemp by DashStore.showBatteryTemp.collectAsState()
+    val showOutTemp by DashStore.showOutsideTemp.collectAsState()
+    val showLimit by DashStore.showSpeedLimit.collectAsState()
+    val showTelltales by DashStore.showTelltales.collectAsState()
+    val state = live.copy(
+        bgTransparency = 0f, hold = false,
+        showClock = showClock, showBatteryTemp = showBattTemp, showOutsideTemp = showOutTemp,
+        showSpeedLimit = showLimit, showTelltales = showTelltales,
+    )
     val k = min(96f / style.wDp, 68f / style.hDp)
     Box(Modifier.size((style.wDp * k).dp, (style.hDp * k).dp)) {
         Box(
