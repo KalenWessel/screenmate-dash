@@ -280,6 +280,11 @@ class OverlayService : Service() {
         // sets OUR own in-app slider persists a 0..0.8 value here, which then overrides the stock's.
         DashStore.transpOverride.value = prefs.getFloat("transp", -1f).takeIf { it >= 0f }
         DashStore.style.value = DashStyle.fromKey(prefs.getString("style", null)) // before lp — it sizes the window
+        DashStore.showClock.value = prefs.getBoolean("show_clock", true)
+        DashStore.showBatteryTemp.value = prefs.getBoolean("show_batt_temp", true)
+        DashStore.showOutsideTemp.value = prefs.getBoolean("show_out_temp", true)
+        DashStore.showSpeedLimit.value = prefs.getBoolean("show_limit", true)
+        DashStore.showTelltales.value = prefs.getBoolean("show_telltales", true)
         // Publish our version for the injected stock settings panel (it runs in the stock/settings
         // process and Android's package-visibility filter blocks getPackageInfo("app.smdash") there,
         // but Settings.Global is readable without a query). Refreshed on every service (re)start.
@@ -359,8 +364,21 @@ class OverlayService : Service() {
             setContent {
                 val rawState by DashStore.flow.collectAsState()
                 val transp by DashStore.transpOverride.collectAsState()
-                // manual override (settings panel / SETTRANSP) wins over the car's stock value
-                val state = transp?.let { rawState.copy(bgTransparency = it) } ?: rawState
+                val showClock by DashStore.showClock.collectAsState()
+                val showBattTemp by DashStore.showBatteryTemp.collectAsState()
+                val showOutTemp by DashStore.showOutsideTemp.collectAsState()
+                val showLimit by DashStore.showSpeedLimit.collectAsState()
+                val showTelltales by DashStore.showTelltales.collectAsState()
+                // manual override (settings panel / SETTRANSP) wins over the car's stock value; the
+                // display toggles ride in the state so the tiles render from one source
+                val state = rawState.copy(
+                    bgTransparency = transp ?: rawState.bgTransparency,
+                    showClock = showClock,
+                    showBatteryTemp = showBattTemp,
+                    showOutsideTemp = showOutTemp,
+                    showSpeedLimit = showLimit,
+                    showTelltales = showTelltales,
+                )
                 val alpha by dashAlpha.collectAsState()
                 val scale by dashScale.collectAsState()
                 val style by DashStore.style.collectAsState()

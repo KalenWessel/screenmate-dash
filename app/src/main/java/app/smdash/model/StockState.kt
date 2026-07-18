@@ -13,6 +13,14 @@ object DashStore {
 
     /** Selected dashboard style; set by the settings panel, persisted by OverlayService. */
     val style = MutableStateFlow(DashStyle.ARC)
+
+    /** "What to show" display toggles (set by the in-app settings panel, persisted by OverlayService).
+     *  Each gates one element wherever a tile renders it; all default true (nothing hidden). */
+    val showClock = MutableStateFlow(true)
+    val showBatteryTemp = MutableStateFlow(true)
+    val showOutsideTemp = MutableStateFlow(true)
+    val showSpeedLimit = MutableStateFlow(true)
+    val showTelltales = MutableStateFlow(true)
 }
 
 private fun field(s: String, key: String): String? =
