@@ -503,16 +503,22 @@ fun StripTile(state: DashboardState) {
         Abs(334.7f, 39f + t.gear) { GearPill(state.gear, sizeDp = 36f, radiusDp = 10f) }
         Abs(384.7f, 35f + t.limit) { if (state.showSpeedLimit && state.limit != null) SpeedLimitSign(state.limit, 44f) }
         Abs(444.7f, 17f) { Box(Modifier.size(width = 1.dp, height = 80.dp).background(Hairline)) }
-        // 12h: the stats column right-aligns to the wider (575) card's padding edge (measured)
-        Abs(if (state.ampm.isEmpty()) 462.3f else 484.6f, 30.5f + t.batt) {
+        // 12h: the stats column right-aligns to the wider (575) card's padding edge (measured).
+        // The charge normally sits on the top stat row (30.5) with the clock beneath it (59.5); with
+        // the clock hidden there's no second row to balance against, so drop the charge to the card's
+        // vertical centre (≈ the old two-row midpoint). The temp column keeps its own two rows below,
+        // so only the charge moves — the temps stay evenly spaced.
+        val battY = (if (state.showClock) 30.5f else 45f) + t.batt
+        Abs(if (state.ampm.isEmpty()) 462.3f else 484.6f, battY) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 BattText(state.battery); HBattGlyph(state.battery)
             }
         }
         StatClock(state, x24 = 461.7f, digitsRightX = 531.7f, ampmX = 535.7f, y = 59.5f + t.time)
-        // temperature column in the widened card's right padding: battery temp beside the charge
-        // (top), outside temp beside the clock (bottom). Value-coloured (TempReadout), right-anchored,
-        // and hidden when the car reports no value so we never render a lone "°".
+        // temperature column in the widened card's right padding: battery temp on the top row (30.5),
+        // outside temp on the bottom row (59.5) — kept as an evenly-spaced pair regardless of the
+        // charge/clock layout. Value-coloured (TempReadout), right-anchored, hidden when the car
+        // reports no value so we never render a lone "°".
         val tempRightX = if (state.ampm.isEmpty()) 606f else 628f
         if (state.showBatteryTemp && tempVal(state.cabinTemp) != null) {
             Abs(tempRightX - 56f, 30.5f + t.batt) {
