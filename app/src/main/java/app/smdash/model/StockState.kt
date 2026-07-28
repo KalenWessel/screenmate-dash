@@ -33,6 +33,7 @@ object DashStore {
     val showOutsideTemp = MutableStateFlow(true)
     val showSpeedLimit = MutableStateFlow(true)
     val showTelltales = MutableStateFlow(true)
+    val showBlinkers = MutableStateFlow(true)
 }
 
 private fun field(s: String, key: String): String? =

@@ -288,6 +288,7 @@ class OverlayService : Service() {
         DashStore.showOutsideTemp.value = prefs.getBoolean("show_out_temp", true)
         DashStore.showSpeedLimit.value = prefs.getBoolean("show_limit", true)
         DashStore.showTelltales.value = prefs.getBoolean("show_telltales", true)
+        DashStore.showBlinkers.value = prefs.getBoolean("show_blinkers", true)
         // Publish our version for the injected stock settings panel (it runs in the stock/settings
         // process and Android's package-visibility filter blocks getPackageInfo("app.smdash") there,
         // but Settings.Global is readable without a query). Refreshed on every service (re)start.
@@ -372,6 +373,7 @@ class OverlayService : Service() {
                 val showOutTemp by DashStore.showOutsideTemp.collectAsState()
                 val showLimit by DashStore.showSpeedLimit.collectAsState()
                 val showTelltales by DashStore.showTelltales.collectAsState()
+                val showBlinkers by DashStore.showBlinkers.collectAsState()
                 // manual override (settings panel / SETTRANSP) wins over the car's stock value; the
                 // display toggles ride in the state so the tiles render from one source
                 val state = rawState.copy(
@@ -381,6 +383,7 @@ class OverlayService : Service() {
                     showOutsideTemp = showOutTemp,
                     showSpeedLimit = showLimit,
                     showTelltales = showTelltales,
+                    showBlinkers = showBlinkers,
                 )
                 val alpha by dashAlpha.collectAsState()
                 val scale by dashScale.collectAsState()

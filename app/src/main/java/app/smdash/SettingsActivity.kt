@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -148,6 +147,7 @@ class SettingsActivity : ComponentActivity() {
                     val showOutTemp by DashStore.showOutsideTemp.collectAsState()
                     val showLimit by DashStore.showSpeedLimit.collectAsState()
                     val showTelltales by DashStore.showTelltales.collectAsState()
+                    val showBlinkers by DashStore.showBlinkers.collectAsState()
                     BasicText(
                         s.displayTitle,
                         Modifier.padding(top = 20.dp),
@@ -166,7 +166,7 @@ class SettingsActivity : ComponentActivity() {
                     Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         ToggleChip(s.showLimit, showLimit, Modifier.weight(1f)) { setFlag(DashStore.showSpeedLimit, "show_limit", !showLimit) }
                         ToggleChip(s.showTelltales, showTelltales, Modifier.weight(1f)) { setFlag(DashStore.showTelltales, "show_telltales", !showTelltales) }
-                        Spacer(Modifier.weight(1f))
+                        ToggleChip(s.showBlinkers, showBlinkers, Modifier.weight(1f)) { setFlag(DashStore.showBlinkers, "show_blinkers", !showBlinkers) }
                     }
 
                     Row80(
@@ -235,10 +235,11 @@ private fun TilePreview(style: DashStyle, live: DashboardState) {
     val showOutTemp by DashStore.showOutsideTemp.collectAsState()
     val showLimit by DashStore.showSpeedLimit.collectAsState()
     val showTelltales by DashStore.showTelltales.collectAsState()
+    val showBlinkers by DashStore.showBlinkers.collectAsState()
     val state = live.copy(
         bgTransparency = 0f, hold = false,
         showClock = showClock, showBatteryTemp = showBattTemp, showOutsideTemp = showOutTemp,
-        showSpeedLimit = showLimit, showTelltales = showTelltales,
+        showSpeedLimit = showLimit, showTelltales = showTelltales, showBlinkers = showBlinkers,
     )
     val k = min(96f / style.wDp, 68f / style.hDp)
     Box(Modifier.size((style.wDp * k).dp, (style.hDp * k).dp)) {

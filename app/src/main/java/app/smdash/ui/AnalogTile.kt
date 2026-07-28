@@ -209,12 +209,12 @@ fun AnalogTile(state: DashboardState) {
         // ---------- z2: turn arrows flanking the hub (centres 120,184 / 250,184) ----------
         val blink = turnBlinkAlpha()
         CenterAt(120f, 184f, 34f, 28f) {
-            Box(Modifier.size(34.dp, 28.dp).alpha(if (state.turnLeft) blink else 0.1f)) {
+            Box(Modifier.size(34.dp, 28.dp).alpha(if (state.showBlinkers && state.turnLeft) blink else 0.1f)) {
                 VIcon(24f, 20f, analogArrow(if (state.blindLeft) ArrowRed else ArrowGreen, left = true), Modifier.size(34.dp, 28.dp))
             }
         }
         CenterAt(250f, 184f, 34f, 28f) {
-            Box(Modifier.size(34.dp, 28.dp).alpha(if (state.turnRight) blink else 0.1f)) {
+            Box(Modifier.size(34.dp, 28.dp).alpha(if (state.showBlinkers && state.turnRight) blink else 0.1f)) {
                 VIcon(24f, 20f, analogArrow(if (state.blindRight) ArrowRed else ArrowGreen, left = false), Modifier.size(34.dp, 28.dp))
             }
         }
@@ -244,10 +244,12 @@ fun AnalogTile(state: DashboardState) {
         //  • blind spot WITH a turn that side (forbidden lane change) → RED wash blinking in sync with
         //    the red arrow (same `blink` clock), so the whole side pulses red — a strong "don't move
         //    over" cue on top of the red arrow.
-        val leftAmber = state.blindLeft && !state.turnLeft
-        val rightAmber = state.blindRight && !state.turnRight
-        val leftDanger = state.blindLeft && state.turnLeft
-        val rightDanger = state.blindRight && state.turnRight
+        // when blinkers are hidden the red "don't move over" pulse is suppressed, but the blind-spot
+        // itself still shows its steady amber wash (safety cue is independent of the turn indicator).
+        val leftAmber = state.blindLeft && (!state.turnLeft || !state.showBlinkers)
+        val rightAmber = state.blindRight && (!state.turnRight || !state.showBlinkers)
+        val leftDanger = state.blindLeft && state.turnLeft && state.showBlinkers
+        val rightDanger = state.blindRight && state.turnRight && state.showBlinkers
         if (leftAmber || rightAmber || leftDanger || rightDanger) {
             Box(Modifier.matchParentSize().padding(11.dp).clip(CircleShape)) {
                 if (leftAmber) CompactBlindGlow(fromRight = false, end = 0.4f)

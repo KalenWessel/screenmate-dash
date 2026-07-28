@@ -35,6 +35,7 @@ data class Strings(
     val showOutTemp: String,
     val showLimit: String,
     val showTelltales: String,
+    val showBlinkers: String,
     // patcher progress (some are prefixes the patcher appends a value to)
     val connecting: String,
     val noRootPrefix: String,
@@ -105,6 +106,7 @@ data class Strings(
             showOutTemp = "Out temp",
             showLimit = "Speed limit",
             showTelltales = "Telltales",
+            showBlinkers = "Blinkers",
             connecting = "Connecting to local adbd (127.0.0.1:5555)…",
             noRootPrefix = "✗ No root via adbd: ",
             rootOk = "✓ root acquired",
@@ -161,6 +163,7 @@ data class Strings(
             showOutTemp = "Темп. снаружи",
             showLimit = "Ограничение",
             showTelltales = "Индикаторы",
+            showBlinkers = "Поворотники",
             connecting = "Подключаюсь к локальному adbd (127.0.0.1:5555)…",
             noRootPrefix = "✗ Нет root через adbd: ",
             rootOk = "✓ root получен",

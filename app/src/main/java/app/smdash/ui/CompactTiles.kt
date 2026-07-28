@@ -384,7 +384,7 @@ private fun TileCard(
             // turn signals (over content), each side independent → both on = hazard; RED if the blind
             // spot on the same side is also set (turning into an occupied lane — the stock's danger
             // colour). Both edges share ONE blink clock so hazard flashes in sync.
-            if (state.turnLeft || state.turnRight) {
+            if (state.showBlinkers && (state.turnLeft || state.turnRight)) {
                 val blink = turnBlinkAlpha()
                 if (state.turnRight) {
                     CompactSignalGlow(true, glow.sigEnd, if (state.blindRight) DangerRed else SigGreen, blink)
