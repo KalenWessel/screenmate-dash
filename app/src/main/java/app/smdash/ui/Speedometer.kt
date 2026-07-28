@@ -296,7 +296,7 @@ fun DashboardTile(state: DashboardState, tuning: Tuning = Tuning(), modifier: Mo
         // too brief for Compose to observe). Green normally; RED if the blind spot on that same side
         // is also set (turning into an occupied lane — the stock's danger colour). Both edges share
         // ONE blink clock so hazard flashes in sync (not two drifting timers).
-        if (state.turnLeft || state.turnRight) {
+        if (state.showBlinkers && (state.turnLeft || state.turnRight)) {
             val blink = turnBlinkAlpha()
             if (state.turnLeft) EdgeBar(Alignment.CenterStart, if (state.blindLeft) DangerRed else SignalGreen, blink)
             if (state.turnRight) EdgeBar(Alignment.CenterEnd, if (state.blindRight) DangerRed else SignalGreen, blink)

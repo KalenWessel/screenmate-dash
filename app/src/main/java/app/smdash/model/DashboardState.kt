@@ -42,6 +42,8 @@ data class DashboardState(
     val showOutsideTemp: Boolean = true,
     val showSpeedLimit: Boolean = true,
     val showTelltales: Boolean = true,
+    // flashing turn-signal / hazard edge bars (the "blinker" overlays); blind-spot glow is separate
+    val showBlinkers: Boolean = true,
 )
 
 enum class ApMode { NONE, AVAILABLE, ON }

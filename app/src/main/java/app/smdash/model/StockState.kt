@@ -33,6 +33,7 @@ object DashStore {
     val showOutsideTemp = MutableStateFlow(true)
     val showSpeedLimit = MutableStateFlow(true)
     val showTelltales = MutableStateFlow(true)
+    val showBlinkers = MutableStateFlow(true)
 }
 
 /** Per-key compiled patterns. [parseStockState] pulls ~25 fields and runs on EVERY stock emission
