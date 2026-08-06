@@ -330,9 +330,14 @@ class OverlayService : Service() {
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                 WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or // all touches pass through; gestures live in touchView
+                // LAYOUT_IN_SCREEN pins us to absolute screen coords: another app toggling the system
+                // bars (e.g. Signal Overlay's fullscreen camera on a blinker) must not re-anchor us and
+                // shove the tile down by the status-bar height and back.
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
                 WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
             PixelFormat.TRANSLUCENT,
         ).apply {
+            windowAnimations = 0 // no enter/exit/relayout slide for a persistent HUD overlay
             gravity = Gravity.TOP or Gravity.START
             x = prefs.getInt("ox", 40)
             y = if (collapsed) STRIP_BOTTOM - effH() else prefs.getInt("oy", RESTING_TOP)
@@ -474,9 +479,11 @@ class OverlayService : Service() {
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                 WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or // touches outside this small window pass through
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or // absolute coords — stay aligned with the draw window
                 WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
             PixelFormat.TRANSLUCENT,
         ).apply {
+            windowAnimations = 0
             gravity = Gravity.TOP or Gravity.START
             x = lp.x + ((curW() - vw) / 2f).roundToInt() - pad
             y = lp.y
