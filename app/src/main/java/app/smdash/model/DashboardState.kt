@@ -35,6 +35,15 @@ data class DashboardState(
     val hold: Boolean = false,
     // panel-background transparency from the stock "Dashboard Transparency" setting (0 = opaque … 0.8 = max)
     val bgTransparency: Float = 0f,
+    // "what to show" display toggles from the in-app settings panel. Each gates one element wherever a
+    // tile renders it; all default true so the tiles look exactly as before until the user opts out.
+    val showClock: Boolean = true,
+    val showBatteryTemp: Boolean = true,
+    val showOutsideTemp: Boolean = true,
+    val showSpeedLimit: Boolean = true,
+    val showTelltales: Boolean = true,
+    // flashing turn-signal / hazard edge bars (the "blinker" overlays); blind-spot glow is separate
+    val showBlinkers: Boolean = true,
 )
 
 enum class ApMode { NONE, AVAILABLE, ON }

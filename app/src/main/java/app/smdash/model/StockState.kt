@@ -25,6 +25,15 @@ object DashStore {
      *  ticks) onto one radius, so the gap to the ticks is even whether the number is 1 or 3 digits
      *  (how real gauges do it); false = the classic centre-on-one-radius layout. Toggle in the tuner. */
     val analogEdgeAlign = MutableStateFlow(true)
+
+    /** "What to show" display toggles (set by the in-app settings panel, persisted by OverlayService).
+     *  Each gates one element wherever a tile renders it; all default true (nothing hidden). */
+    val showClock = MutableStateFlow(true)
+    val showBatteryTemp = MutableStateFlow(true)
+    val showOutsideTemp = MutableStateFlow(true)
+    val showSpeedLimit = MutableStateFlow(true)
+    val showTelltales = MutableStateFlow(true)
+    val showBlinkers = MutableStateFlow(true)
 }
 
 /** Per-key compiled patterns. [parseStockState] pulls ~25 fields and runs on EVERY stock emission

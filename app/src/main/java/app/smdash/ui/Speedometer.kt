@@ -209,28 +209,30 @@ fun DashboardTile(state: DashboardState, tuning: Tuning = Tuning(), modifier: Mo
                 }
 
                 // speed-limit sign (over the digit, upper area)
-                if (state.limit != null) {
+                if (state.showSpeedLimit && state.limit != null) {
                     Box(Modifier.align(Alignment.TopCenter).offset(x = tuning.signDx.dp, y = tuning.signDy.dp), contentAlignment = Alignment.Center) {
                         SpeedLimitSign(state.limit, tuning.signSize)
                     }
                 }
 
-                // group 1 — autopilot + belt (top-left)
-                Row(Modifier.align(Alignment.TopStart).offset(x = tuning.g1dx.dp, y = tuning.g1dy.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    when (state.autopilot) {
-                        ApMode.ON -> VIcon(24f, 24f, AP_PATHS, Modifier.size(tuning.iconSize.dp))
-                        ApMode.AVAILABLE -> VIcon(24f, 24f, AP_OFF_PATHS, Modifier.size(tuning.iconSize.dp))
-                        ApMode.NONE -> Unit
+                if (state.showTelltales) {
+                    // group 1 — autopilot + belt (top-left)
+                    Row(Modifier.align(Alignment.TopStart).offset(x = tuning.g1dx.dp, y = tuning.g1dy.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        when (state.autopilot) {
+                            ApMode.ON -> VIcon(24f, 24f, AP_PATHS, Modifier.size(tuning.iconSize.dp))
+                            ApMode.AVAILABLE -> VIcon(24f, 24f, AP_OFF_PATHS, Modifier.size(tuning.iconSize.dp))
+                            ApMode.NONE -> Unit
+                        }
+                        if (state.belt) VIcon(32f, 32f, BELT_PATHS, Modifier.size(tuning.iconSize.dp))
                     }
-                    if (state.belt) VIcon(32f, 32f, BELT_PATHS, Modifier.size(tuning.iconSize.dp))
-                }
-                // group 2 — heat + beam (top-right)
-                Row(Modifier.align(Alignment.TopEnd).offset(x = tuning.g2dx.dp, y = tuning.g2dy.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    if (state.heat) VIcon(24f, 24f, HEAT_PATHS, Modifier.size(tuning.iconSize.dp))
-                    when (state.beam) {
-                        BeamMode.ON -> VIcon(32f, 32f, BEAM_ON_PATHS, Modifier.size(tuning.iconSize.dp))
-                        BeamMode.AVAILABLE -> VIcon(32f, 32f, BEAM_OFF_PATHS, Modifier.size(tuning.iconSize.dp))
-                        BeamMode.NONE -> Unit
+                    // group 2 — heat + beam (top-right)
+                    Row(Modifier.align(Alignment.TopEnd).offset(x = tuning.g2dx.dp, y = tuning.g2dy.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        if (state.heat) VIcon(24f, 24f, HEAT_PATHS, Modifier.size(tuning.iconSize.dp))
+                        when (state.beam) {
+                            BeamMode.ON -> VIcon(32f, 32f, BEAM_ON_PATHS, Modifier.size(tuning.iconSize.dp))
+                            BeamMode.AVAILABLE -> VIcon(32f, 32f, BEAM_OFF_PATHS, Modifier.size(tuning.iconSize.dp))
+                            BeamMode.NONE -> Unit
+                        }
                     }
                 }
             }
@@ -258,17 +260,27 @@ fun DashboardTile(state: DashboardState, tuning: Tuning = Tuning(), modifier: Mo
                     BatteryGlyph(state.battery)
                     BasicText(buildPct(state.battery), style = TextStyle(fontFamily = MartianMono, fontWeight = FontWeight.SemiBold, fontSize = 20.sp, color = battColor(state.battery)))
                 }
-                if (state.ampm.isEmpty()) {
-                    BasicText(state.time, style = TextStyle(fontFamily = MartianMono, fontWeight = FontWeight.SemiBold, fontSize = 20.sp, color = StatCol))
-                } else {
-                    // 12h clock: small dim AM/PM suffix, baseline-aligned (v4 AM-PM handoff). ARC's
-                    // footer is SpaceBetween, so the wider group re-centres itself — no overflow.
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        BasicText(state.time, Modifier.alignByBaseline(), style = TextStyle(fontFamily = MartianMono, fontWeight = FontWeight.SemiBold, fontSize = 20.sp, color = StatCol))
-                        BasicText(state.ampm, Modifier.alignByBaseline(), style = TextStyle(fontFamily = MartianMono, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, letterSpacing = 0.06.em, color = Color(0xFF85878C)))
+                if (state.showClock) {
+                    if (state.ampm.isEmpty()) {
+                        BasicText(state.time, style = TextStyle(fontFamily = MartianMono, fontWeight = FontWeight.SemiBold, fontSize = 20.sp, color = StatCol))
+                    } else {
+                        // 12h clock: small dim AM/PM suffix, baseline-aligned (v4 AM-PM handoff). ARC's
+                        // footer is SpaceBetween, so the wider group re-centres itself — no overflow.
+                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            BasicText(state.time, Modifier.alignByBaseline(), style = TextStyle(fontFamily = MartianMono, fontWeight = FontWeight.SemiBold, fontSize = 20.sp, color = StatCol))
+                            BasicText(state.ampm, Modifier.alignByBaseline(), style = TextStyle(fontFamily = MartianMono, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, letterSpacing = 0.06.em, color = Color(0xFF85878C)))
+                        }
                     }
                 }
-                BasicText("${state.outTemp} / ${state.cabinTemp}", style = TextStyle(fontFamily = MartianMono, fontWeight = FontWeight.SemiBold, fontSize = 20.sp, color = StatCol))
+                // outside / cabin(battery) temps, each gated by its own toggle; blanks dropped so we
+                // never render a lone " / " when only one is enabled or the car reports no value.
+                val tempText = listOfNotNull(
+                    state.outTemp.takeIf { state.showOutsideTemp && it.isNotBlank() },
+                    state.cabinTemp.takeIf { state.showBatteryTemp && it.isNotBlank() },
+                ).joinToString(" / ")
+                if (tempText.isNotEmpty()) {
+                    BasicText(tempText, style = TextStyle(fontFamily = MartianMono, fontWeight = FontWeight.SemiBold, fontSize = 20.sp, color = StatCol))
+                }
             }
         }
 
@@ -284,7 +296,7 @@ fun DashboardTile(state: DashboardState, tuning: Tuning = Tuning(), modifier: Mo
         // too brief for Compose to observe). Green normally; RED if the blind spot on that same side
         // is also set (turning into an occupied lane — the stock's danger colour). Both edges share
         // ONE blink clock so hazard flashes in sync (not two drifting timers).
-        if (state.turnLeft || state.turnRight) {
+        if (state.showBlinkers && (state.turnLeft || state.turnRight)) {
             val blink = turnBlinkAlpha()
             if (state.turnLeft) EdgeBar(Alignment.CenterStart, if (state.blindLeft) DangerRed else SignalGreen, blink)
             if (state.turnRight) EdgeBar(Alignment.CenterEnd, if (state.blindRight) DangerRed else SignalGreen, blink)
